@@ -1,0 +1,10 @@
+# Mos komitoj këto skedar në GitHub
+.env.local
+.env
+node_modules/
+.DS_Store
+*.log
+.vscode
+.idea
+dist/
+build/
