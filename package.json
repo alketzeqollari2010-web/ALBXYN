@@ -5,6 +5,7 @@
   "autori": "Alket Zeqollari",
   "licenca": "MIT",
   "scripts": {
+    "build": "echo \"Ndërtim statik: asnjë hap i veçantë, faqja statike është në rrënjën e projektit.\"",
     "start": "node server.js",
     "dev": "nodemon server.js",
     "test": "echo \"Error: no test specified\" && exit 1"

@@ -15,10 +15,10 @@ aplikacioni.use(cors());
 aplikacioni.use(express.json());
 aplikacioni.use(express.static('public'));
 
-// Kontrollo nëse API Key ekziston
+// Kontrollo nëse API Key ekziston (vetëm paralajmërim — mos nxirrut build-i)
 if (!OPENAI_API_KEY) {
-  console.error('❌ Gabim: OPENAI_API_KEY nuk është vendosur në .env.local');
-  process.exit(1);
+  console.warn('⚠️ Paralajmërim: OPENAI_API_KEY nuk është vendosur. Në prodhim vendosni këtë si Environment Variable në platformën tuaj (Netlify/Render/Vercel).');
+  // Nuk bëjmë process.exit(1) sepse Netlify/CI nuk duhet të pritet të ekzekutojë serverin gjatë build.
 }
 
 // Endpoint: Përshëndetje dhe status
