@@ -284,7 +284,8 @@
 
     <script>
         // === KONSTANTE ===
-        const API_URL = 'http://localhost:3000/api/chat';
+        // Përdor endpoint relativ që do të proxyohet nga Netlify Functions
+        const API_URL = '/api/chat';
         const PYETJA_INPUT = document.getElementById('pyetja');
         const BUTONI_PYET = document.getElementById('butoniPyet');
         const PERGJIGJJA_CONTAINER = document.getElementById('pergjigjaContainer');
