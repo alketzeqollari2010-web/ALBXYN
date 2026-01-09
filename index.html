@@ -283,9 +283,8 @@
     </div>
 
     <script>
-        // === KONSTANTE ===
-        // Përdor endpoint relativ që do të proxyohet nga Netlify Functions
-        const API_URL = '/api/chat';
+        // === CONSTANTS ===
+        const API_ENDPOINT = '/.netlify/functions/chat';
         const PYETJA_INPUT = document.getElementById('pyetja');
         const BUTONI_PYET = document.getElementById('butoniPyet');
         const PERGJIGJJA_CONTAINER = document.getElementById('pergjigjaContainer');
@@ -299,44 +298,45 @@
             if (e.key === 'Enter') pyetAI();
         });
 
-        // === FUNKSIONI KRYESOR ===
+        // === MAIN FUNCTION ===
         async function pyetAI() {
             const pyetja = PYETJA_INPUT.value.trim();
 
-            // Validim
+            // Validate
             if (!pyetja) {
                 shfaqError('Lutemi shkruani një pyetje!');
                 return;
             }
 
-            // Hiq error të mëparshmen
+            // Hide previous error
             fshihError();
 
-            // Aktivo loading state
+            // Enable loading state
             BUTONI_PYET.disabled = true;
             BUTONI_PYET.innerHTML = '<span class="loader"></span> Po përpunoi...';
             BOS_PERGJIGJJA.style.display = 'none';
             PERGJIGJJA_CONTAINER.style.display = 'none';
 
             try {
-                const response = await fetch(API_URL, {
+                const response = await fetch(API_ENDPOINT, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
                     },
-                    body: JSON.stringify({ pyetja })
+                    body: JSON.stringify({ message: pyetja })
                 });
 
+                const data = await response.json();
+
                 if (!response.ok) {
-                    const errorData = await response.json();
-                    throw new Error(errorData.gabim || 'Gabim në serveri');
+                    throw new Error(data.error || `Error: ${response.status}`);
                 }
 
-                const data = await response.json();
-                shfaqPergjigjje(data.pergjigjja);
+                shfaqPergjigjje(data.reply);
+                PYETJA_INPUT.value = '';
 
             } catch (error) {
-                console.error('Gabim:', error);
+                console.error('Error:', error);
                 shfaqError('⚠️ Gabim në lidhje: ' + error.message);
             } finally {
                 BUTONI_PYET.disabled = false;
@@ -344,20 +344,20 @@
             }
         }
 
-        // === SHFAQ PËRGJIGJE ===
+        // === SHOW RESPONSE ===
         function shfaqPergjigjje(pergjigjja) {
             PERGJIGJJA_TEXT.textContent = pergjigjja;
             PERGJIGJJA_CONTAINER.style.display = 'block';
             BOS_PERGJIGJJA.style.display = 'none';
         }
 
-        // === SHFAQ ERROR ===
+        // === SHOW ERROR ===
         function shfaqError(mesazhi) {
             ERROR_BOX.textContent = mesazhi;
             ERROR_BOX.style.display = 'block';
         }
 
-        // === FSHIH ERROR ===
+        // === HIDE ERROR ===
         function fshihError() {
             ERROR_BOX.style.display = 'none';
         }

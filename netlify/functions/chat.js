@@ -1,80 +1,112 @@
-// Funksoni Netlify për ALBXYN
-// Ky funksion përballon kërkesat /api/chat dhe bën proxy tek OpenAI
+const { OpenAI } = require('openai');
 
-const axios = require('axios');
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
 
-exports.handler = async function(event, context) {
+exports.handler = async (event) => {
+  // Allow only POST
+  if (event.httpMethod !== 'POST') {
+    return {
+      statusCode: 405,
+      body: JSON.stringify({ error: 'Method not allowed. Use POST.' }),
+    };
+  }
+
   try {
-    if (event.httpMethod !== 'POST') {
-      return {
-        statusCode: 405,
-        body: JSON.stringify({ gabim: 'Metoda e pa lejuar. Përdor POST.' })
-      };
-    }
-
-    const body = JSON.parse(event.body || '{}');
-    const pyetja = (body.pyetja || '').toString().trim();
-
-    if (!pyetja) {
+    // Parse request body
+    let body;
+    try {
+      body = JSON.parse(event.body || '{}');
+    } catch (e) {
       return {
         statusCode: 400,
-        body: JSON.stringify({ gabim: 'Pyetja nuk mund të jetë bosh. Lutemi shkruani diçka.' })
+        body: JSON.stringify({ error: 'Invalid JSON in request body' }),
       };
     }
 
-    if (pyetja.length > 2000) {
+    const userMessage = (body.message || '').toString().trim();
+
+    // Validate message
+    if (!userMessage) {
       return {
         statusCode: 400,
-        body: JSON.stringify({ gabim: 'Pyetja është shumë e gjatë. Maksimumi 2000 karaktere.' })
+        body: JSON.stringify({ error: 'Message cannot be empty' }),
       };
     }
 
-    const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
-    if (!OPENAI_API_KEY) {
+    if (userMessage.length > 4000) {
+      return {
+        statusCode: 400,
+        body: JSON.stringify({ error: 'Message too long (max 4000 characters)' }),
+      };
+    }
+
+    // Check API key exists
+    if (!process.env.OPENAI_API_KEY) {
+      console.error('OPENAI_API_KEY is not set in environment variables');
       return {
         statusCode: 500,
-        body: JSON.stringify({ gabim: 'Serveri nuk është konfiguruar me API key.' })
+        body: JSON.stringify({
+          error: 'Server not configured. Set OPENAI_API_KEY in Netlify environment variables.',
+        }),
       };
     }
 
-    const response = await axios.post(
-      'https://api.openai.com/v1/chat/completions',
-      {
-        model: 'gpt-3.5-turbo',
-        messages: [
-          { role: 'system', content: 'Ti je ALBXYN, një asistent inteligjent që përgjigjet gjithmonë në shqip. Mos përdor gjuhë të tjera.' },
-          { role: 'user', content: pyetja }
-        ],
-        temperature: 0.7,
-        max_tokens: 1000
-      },
-      {
-        headers: {
-          'Authorization': `Bearer ${OPENAI_API_KEY}`,
-          'Content-Type': 'application/json'
-        }
-      }
-    );
+    // Call OpenAI API
+    const message = await openai.chat.completions.create({
+      model: 'gpt-3.5-turbo',
+      messages: [
+        {
+          role: 'system',
+          content: 'You are ALBXYN, a helpful Albanian AI assistant. Always respond in Albanian.',
+        },
+        {
+          role: 'user',
+          content: userMessage,
+        },
+      ],
+      temperature: 0.7,
+      max_tokens: 1000,
+    });
 
-    const reply = response.data?.choices?.[0]?.message?.content || '';
+    const reply = message.choices[0]?.message?.content || '';
 
     return {
       statusCode: 200,
-      body: JSON.stringify({ përgjigja: reply, statusi: 'sukses' })
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        reply,
+        status: 'success',
+      }),
     };
+  } catch (error) {
+    console.error('OpenAI API error:', error);
 
-  } catch (err) {
-    console.error('Gabim në funksionin /api/chat:', err?.message || err);
+    let statusCode = 500;
+    let errorMessage = 'An error occurred processing your request.';
 
-    const status = err.response?.status || 500;
-    let mesazh = 'Ndodhi një gabim. Përpiquni përsëri më vonë.';
-
-    if (status === 401) mesazh = 'Gabim në autentifikimin e OpenAI. Kontrollo API key-in.';
-    if (status === 429) mesazh = 'Shumë kërkesa. Përpiquni më vonë.';
+    if (error.status === 401) {
+      statusCode = 401;
+      errorMessage = 'Invalid OpenAI API key. Check Netlify environment variables.';
+    } else if (error.status === 429) {
+      statusCode = 429;
+      errorMessage = 'Too many requests. Please try again later.';
+    } else if (error.status === 503) {
+      statusCode = 503;
+      errorMessage = 'OpenAI service unavailable. Try again later.';
+    }
 
     return {
-      statusCode: status,
-      body: JSON.stringify({ gabim: mesazh })
+      statusCode,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        error: errorMessage,
+      }),
     };
   }
 };

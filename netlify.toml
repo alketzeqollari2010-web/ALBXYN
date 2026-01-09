@@ -1,18 +1,13 @@
 [build]
-  command = "npm install && npm run build"
+  command = "npm install"
   functions = "netlify/functions"
   publish = "."
 
-[[redirects]]
-  from = "/api/*"
-  to = "/.netlify/functions/:splat"
-  status = 200
-
 [dev]
-  command = "npm start"
-  port = 3000
+  command = "npm run dev"
+  port = 8888
 
-[env.production]
-  [env.production.context.production.environment]
-    OPENAI_API_KEY = ""
-    MJEDIS = "production"
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
