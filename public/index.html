@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ALBXYN - Asistenti inteligjent në gjuhën shqipe">
+    <title>ALBXYN - Pyet Pyetje në Shqipe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 2.8em;
+            font-weight: 900;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .main {
+            padding: 40px;
+        }
+
+        .input-area {
+            margin-bottom: 30px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 0.95em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .question-input {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .question-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .ask-button {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+            white-space: nowrap;
+        }
+
+        .ask-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .ask-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .response-area {
+            min-height: 150px;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .response-header {
+            font-size: 0.95em;
+            color: #667eea;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            opacity: 0;
+            animation: slideDown 0.3s ease forwards;
+        }
+
+        .response-text {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            line-height: 1.8;
+            color: #333;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            border-left: 4px solid #667eea;
+            animation: slideUp 0.3s ease;
+        }
+
+        .error-message {
+            background: #fee;
+            border: 2px solid #f88;
+            color: #c00;
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            animation: shake 0.3s ease;
+        }
+
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .empty-state {
+            color: #999;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.95em;
+        }
+
+        .info-box {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+            color: #555;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                padding: 30px 20px;
+            }
+
+            .logo {
+                font-size: 2em;
+            }
+
+            .subtitle {
+                font-size: 1em;
+            }
+
+            .main {
+                padding: 25px;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .question-input,
+            .ask-button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">ALBXYN</div>
+            <p class="subtitle">Asistenti Inteligjent në Gjuhën Shqipe</p>
+        </div>
+
+        <div class="main">
+            <div class="info-box">
+                💡 Pyet pyetje në shqipe dhe merr përgjigje të menjëhershme nga AI. Asistenti do të përgjigjet ekskluzivisht në shqipe.
+            </div>
+
+            <div class="input-area">
+                <label class="input-label">Pyetja juaj:</label>
+                <div class="input-group">
+                    <input
+                        type="text"
+                        id="pyetja"
+                        class="question-input"
+                        placeholder="Shkruani pyetjen tuaj në shqipe..."
+                        autocomplete="off"
+                    >
+                    <button id="butoniPyet" class="ask-button">Pyet AI-në</button>
+                </div>
+            </div>
+
+            <div class="response-area">
+                <div id="pergjigjaContainer" style="display: none;">
+                    <div class="response-header">Përgjigja:</div>
+                    <div id="pergjigjaText" class="response-text"></div>
+                </div>
+                <div id="bosPergjigjja" class="empty-state">
+                    Përgjigja do të shfaqet këtu...
+                </div>
+                <div id="errorBox" class="error-message" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === CONSTANTS ===
+        const API_ENDPOINT = '/.netlify/functions/chat';
+        const PYETJA_INPUT = document.getElementById('pyetja');
+        const BUTONI_PYET = document.getElementById('butoniPyet');
+        const PERGJIGJJA_CONTAINER = document.getElementById('pergjigjaContainer');
+        const PERGJIGJJA_TEXT = document.getElementById('pergjigjaText');
+        const BOS_PERGJIGJJA = document.getElementById('bosPergjigjja');
+        const ERROR_BOX = document.getElementById('errorBox');
+
+        // === EVENT LISTENERS ===
+        BUTONI_PYET.addEventListener('click', pyetAI);
+        PYETJA_INPUT.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') pyetAI();
+        });
+
+        // === MAIN FUNCTION ===
+        async function pyetAI() {
+            const pyetja = PYETJA_INPUT.value.trim();
+
+            // Validate
+            if (!pyetja) {
+                shfaqError('Lutemi shkruani një pyetje!');
+                return;
+            }
+
+            // Hide previous error
+            fshihError();
+
+            // Enable loading state
+            BUTONI_PYET.disabled = true;
+            BUTONI_PYET.innerHTML = '<span class="loader"></span> Po përpunoi...';
+            BOS_PERGJIGJJA.style.display = 'none';
+            PERGJIGJJA_CONTAINER.style.display = 'none';
+
+            try {
+                const response = await fetch(API_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: pyetja })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || `Error: ${response.status}`);
+                }
+
+                shfaqPergjigjje(data.reply);
+                PYETJA_INPUT.value = '';
+
+            } catch (error) {
+                console.error('Error:', error);
+                shfaqError('⚠️ Gabim në lidhje: ' + error.message);
+            } finally {
+                BUTONI_PYET.disabled = false;
+                BUTONI_PYET.textContent = 'Pyet AI-në';
+            }
+        }
+
+        // === SHOW RESPONSE ===
+        function shfaqPergjigjje(pergjigjja) {
+            PERGJIGJJA_TEXT.textContent = pergjigjja;
+            PERGJIGJJA_CONTAINER.style.display = 'block';
+            BOS_PERGJIGJJA.style.display = 'none';
+        }
+
+        // === SHOW ERROR ===
+        function shfaqError(mesazhi) {
+            ERROR_BOX.textContent = mesazhi;
+            ERROR_BOX.style.display = 'block';
+        }
+
+        // === HIDE ERROR ===
+        function fshihError() {
+            ERROR_BOX.style.display = 'none';
+        }
+
+        // === AUTO-FOCUS ===
+        PYETJA_INPUT.focus();
+    </script>
+</body>
+</html>

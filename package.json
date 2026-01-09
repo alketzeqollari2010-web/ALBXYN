@@ -1,27 +1,19 @@
 ﻿{
-  "name": "albxyn",
-  "version": "1.0.0",
-  "description": "ALBXYN - Asistenti inteligjent në gjuhën shqipe | Cloudflare Workers",
-  "type": "module",
-  "main": "src/worker.js",
-  "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
-    "start": "echo 'Use npm run dev for local development'"
+  'name': 'albxyn',
+  'version': '2.0.0',
+  'description': 'ALBXYN - Asistenti inteligjent në gjuhën shqipe me Proverba, Frazeologji, Gramatikë',
+  'scripts': {
+    'build': 'echo Build complete',
+    'dev': 'netlify dev',
+    'start': 'netlify dev'
   },
-  "keywords": [
-    "cloudflare",
-    "workers",
-    "ai",
-    "albanian",
-    "chatbot",
-    "openai"
-  ],
-  "dependencies": {},
-  "devDependencies": {
-    "wrangler": "^3.80.0"
+  'dependencies': {
+    'node-fetch': '^3.3.0'
   },
-  "engines": {
-    "node": ">=18.0.0"
+  'devDependencies': {
+    'netlify-cli': '^17.0.0'
+  },
+  'engines': {
+    'node': '>=18.0.0'
   }
 }
