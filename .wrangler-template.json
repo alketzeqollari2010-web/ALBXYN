@@ -1,0 +1,8 @@
+﻿{
+  "name": "albxyn",
+  "type": "javascript",
+  "template_repo": "https://github.com/cloudflare/worker-template",
+  "site": {
+    "bucket": "public"
+  }
+}

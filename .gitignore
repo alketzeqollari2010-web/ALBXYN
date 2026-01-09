@@ -1,10 +1,14 @@
-# Mos komitoj këto skedar në GitHub
-.env.local
-.env
-node_modules/
-.DS_Store
-*.log
-.vscode
-.idea
+﻿node_modules/
+.wrangler/
 dist/
 build/
+*.log
+.env
+.env.local
+.DS_Store
+*.swp
+.vscode
+.idea
+*.wasm
+/dist/
+.eslintcache

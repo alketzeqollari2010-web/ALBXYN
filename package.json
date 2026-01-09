@@ -1,22 +1,25 @@
 ﻿{
   "name": "albxyn",
-  "type": "module",
   "version": "1.0.0",
-  "description": "ALBXYN - Asistenti inteligjent në gjuhën shqipe",
-  "author": "Alket Zeqollari",
-  "license": "MIT",
+  "description": "ALBXYN - Asistenti inteligjent në gjuhën shqipe | Cloudflare Workers",
+  "type": "module",
+  "main": "src/worker.js",
   "scripts": {
-    "build": "echo \"Static site, no build needed.\"",
-    "start": "node server.js",
-    "dev": "netlify dev",
-    "test": "echo \"No tests configured\""
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "start": "echo 'Use npm run dev for local development'"
   },
-  "dependencies": {
-    "openai": "^4.0.0",
-    "dotenv": "^16.3.1"
-  },
+  "keywords": [
+    "cloudflare",
+    "workers",
+    "ai",
+    "albanian",
+    "chatbot",
+    "openai"
+  ],
+  "dependencies": {},
   "devDependencies": {
-    "netlify-cli": "^17.0.0"
+    "wrangler": "^3.80.0"
   },
   "engines": {
     "node": ">=18.0.0"
